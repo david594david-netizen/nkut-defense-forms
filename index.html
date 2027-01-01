@@ -351,9 +351,9 @@ const opts = (list, v) => list.map(o => `<option${o === v ? ' selected' : ''}>${
 function drawMembers() {
   const row = (m, i) => { const a = i < 0, p = a ? 'adv' : 'm' + i; return `<div class="m${a ? ' adv' : ''}"><div class="mh"><span>${a ? '指導教授（當然委員）' : '口試委員 ' + (i + 1)}</span>${a ? '' : `<span style="display:flex;gap:10px"><label><input type="radio" name="chair" id="${p}-chair" data-chair="${i}"${S.chair === i ? ' checked' : ''}>召集人</label>${S.members.length > 2 ? `<button type="button" data-delm="${i}" aria-label="移除口試委員 ${i + 1}">移除</button>` : ''}</span>`}</div>
   <div class="g"><label>姓名<input id="${p}-name" data-m="${i}" data-f="name" value="${esc(m.name)}"></label><label>校內外<select id="${p}-io" data-m="${i}" data-f="io">${opts(['校內', '校外'], m.io)}</select></label>
-  <label>職稱<input id="${p}-title" data-m="${i}" data-f="title" list="titles" value="${esc(m.title)}"></label><label>學位<input id="${p}-degree" data-m="${i}" data-f="degree" list="degrees" value="${esc(m.degree)}"></label>
+  <label>職稱<input id="${p}-title" data-m="${i}" data-f="title" list="titles" value="${esc(m.title)}"></label><label>學位<select id="${p}-degree" data-m="${i}" data-f="degree">${opts([...new Set(['博士', '碩士', m.degree])].filter(Boolean).map(esc), esc(m.degree))}</select></label>
   <label class="w">服務學校或機關<input id="${p}-org" data-m="${i}" data-f="org" value="${esc(m.org)}"></label></div></div>`; };
-  $('members').innerHTML = row(S.adv, -1) + S.members.map(row).join('') + '<datalist id="titles"><option>教授<option>副教授<option>助理教授</datalist><datalist id="degrees"><option>博士<option>碩士</datalist>';
+  $('members').innerHTML = row(S.adv, -1) + S.members.map(row).join('') + '<datalist id="titles"><option>教授<option>副教授<option>助理教授</datalist>';
   $('addm').hidden = S.members.length >= 4;
 }
 function drawForms() {
