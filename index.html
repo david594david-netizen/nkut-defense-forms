@@ -31,7 +31,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr);padding-bottom:84px}
 </style>
 <header>
   <div><h1><span>南開科技大學</span><span>福祉科技與服務管理研究所</span><span>碩士學位口試文件產生器</span></h1><p>資料填一次，15 份表單一起完成。</p><p class="by">長照系大衛林老師開發</p></div>
-  <div class="tools"><button id="sample" type="button">看範例</button><button id="undo" type="button" hidden>復原</button><button id="export" type="button">儲存資料檔</button><button id="import" type="button">讀取資料檔</button><button id="clear" type="button">全部清除</button><input id="importfile" type="file" accept=".json,application/json" hidden aria-label="讀取資料檔"></div>
+  <div class="tools"><button id="sample" type="button">看範例</button><button id="undo" type="button" hidden>復原</button><button id="clear" type="button">全部清除</button></div>
 </header>
 <main>
 <style>
@@ -101,7 +101,7 @@ details>div{padding:4px 0 22px}
       <div><span class="lab">不予公開</span><div class="pick"><label><input type="checkbox" id="never" data-k="never">依法不予公開</label></div></div>
       <ul class="chk w" id="chk-df"></ul></div></details>
   </section>
-  <p class="hint">填寫內容只存在這台裝置的瀏覽器，不會上傳。使用公用電腦時，離開前請按「全部清除」。</p>
+  <p class="hint">填寫內容會自動保留在這台裝置的瀏覽器，下次開啟可以接著填，不會上傳。使用公用電腦時，離開前請按「全部清除」。</p>
 </form>
 <style>
 .desk{background:var(--deep);color:#fff;display:flex;flex-direction:column}
@@ -445,9 +445,6 @@ $('forms').addEventListener('click', e => { const t = e.target.closest('[data-se
   refresh(1); });
 $('undo').onclick = () => { S = clean(JSON.parse(undo)); undo = null; syncFields(); refresh(1); };
 $('clear').onclick = () => replace(fresh());
-$('export').onclick = () => save(`${who()}_口試資料.json`, new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' }));
-$('import').onclick = () => $('importfile').click();
-$('importfile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; let o = null; try { o = clean(JSON.parse(await f.text())); } catch {} if (o) { replace(o); $('status').textContent = '已讀取資料檔。'; } else $('status').textContent = '這不是本網頁儲存的資料檔。'; };
 $('sample').onclick = () => replace({ ...fresh(), isSample: true, name: '陳曉安', sid: 'N1140099', prog: 'ext', phone: '0900-000-000',
   zh: '智慧照護科技導入居家長照機構對照顧服務員工作負荷影響之研究', en: 'The Effects of Smart Care Technology on the Workload of Home Care Workers in Long-Term Care Agencies',
   pa: '2026-08-20', pr: '2026-09-10', ap: '2026-12-21', ex: '2027-01-22', yr: '115', sem: '1',
