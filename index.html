@@ -36,6 +36,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr);padding-bottom:84px}
 <main>
 <style>
 form{padding:8px max(16px,2.5vw) 32px}
+#inbar{margin-top:14px;padding:12px 14px;border-radius:4px;background:light-dark(#e4f0ff,#14294a);color:var(--ink);font-size:15px}
 form section{padding:22px 0;border-bottom:1px solid var(--line)}form section:last-child{border:0}
 form h2{font-size:22px;margin-bottom:12px}
 .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.w{grid-column:1/-1}
@@ -61,6 +62,7 @@ summary::before{content:"＋";color:var(--act);font-size:20px}details[open]>summ
 details>div{padding:4px 0 22px}
 </style>
 <form id="f" autocomplete="off">
+  <p class="hint" id="inbar" role="status" hidden></p>
   <p class="hint" id="samplebar" hidden><b>目前顯示的是虛構的範例資料。</b>按「復原」可回到您原本填的內容。</p>
   <section><h2>研究生</h2><div class="g">
     <label>姓名<input id="name" data-k="name"></label>
@@ -423,7 +425,7 @@ $('dlzip').onclick = async () => { const z = new JSZip(), v = values(); let i = 
 const clean = o => { const b = fresh(); if (!o || typeof o !== 'object' || !Array.isArray(o.members) || !o.adv) return null; const str = x => Object.fromEntries(Object.entries(x || {}).map(([k, v]) => [k, String(v ?? '')]));
   const r = { ...b, ...o, adv: { ...b.adv, ...str(o.adv) }, members: o.members.slice(0, 4).map(m => ({ ...person(), ...str(m) })), sel: (Array.isArray(o.sel) ? o.sel : b.sel).filter(i => FORMS.some(f => f.id === i)), chair: Number.isInteger(o.chair) ? o.chair : -1 };
   while (r.members.length < 2) r.members.push(person()); if (!FORMS.some(f => f.id === r.cur)) r.cur = '5'; return r; };
-const replace = o => { undo = JSON.stringify(S); S = { ...o, cur: S.cur }; autoTerm = !S.yr; syncFields(); refresh(1); };
+const replace = o => { $('inbar').hidden = true; undo = JSON.stringify(S); S = { ...o, cur: S.cur }; autoTerm = !S.yr; syncFields(); refresh(1); };
 $('f').addEventListener('submit', e => e.preventDefault());
 $('f').addEventListener('input', e => {
   const t = e.target, D = t.dataset, v = t.type === 'checkbox' ? t.checked : t.value;
@@ -443,7 +445,7 @@ $('forms').addEventListener('click', e => { const t = e.target.closest('[data-se
   else if (D.sel) S.sel = t.checked ? [...S.sel, D.sel] : S.sel.filter(x => x !== D.sel);
   else { const ids = FORMS.filter(f => f.stage === +D.stage).map(f => f.id), all = ids.every(i => S.sel.includes(i)); S.sel = S.sel.filter(i => !ids.includes(i)).concat(all ? [] : ids); }
   refresh(1); });
-$('undo').onclick = () => { S = clean(JSON.parse(undo)); undo = null; syncFields(); refresh(1); };
+$('undo').onclick = () => { S = clean(JSON.parse(undo)); undo = null; $('inbar').hidden = true; syncFields(); refresh(1); };
 $('clear').onclick = () => replace(fresh());
 $('sample').onclick = () => replace({ ...fresh(), isSample: true, name: '陳曉安', sid: 'N1140099', prog: 'ext', phone: '0900-000-000',
   zh: '智慧照護科技導入居家長照機構對照顧服務員工作負荷影響之研究', en: 'The Effects of Smart Care Technology on the Workload of Home Care Workers in Long-Term Care Agencies',
@@ -451,8 +453,29 @@ $('sample').onclick = () => replace({ ...fresh(), isSample: true, name: '陳曉�
   adv: { ...fresh().adv, name: '王立範', title: '副教授' }, members: [{ name: '許文範', io: '校外', title: '教授', degree: '博士', org: '範例科技大學健康管理系' }, { name: '周立範', io: '校內', title: '助理教授', degree: '博士', org: '南開科技大學長期照顧與管理系' }], chair: 0,
   tool1: 'turnitin', sim1: '14', relevance: '本研究探討智慧照護科技在居家長照機構的應用，對應本系培育福祉科技與長期照顧服務管理人才的教育目標。（此為範例文字，請改寫為約 300 字的說明。）' });
 
+/* ---------- 接收「論文格式修正系統」帶來的資料 ----------
+   同網站用 localStorage 傳遞，讀完即刪；其他來源用網址 # 後的內容（不會送到伺服器），讀完即從網址移除。 */
+const IN = 'nkut-thesis-to-defense';
+function takeIn() {
+  let o = null; try { o = JSON.parse(localStorage.getItem(IN)); localStorage.removeItem(IN); } catch {}
+  if (o && !(Date.now() - o.t < 6e5)) o = null;
+  const m = /^#in-([\w-]+)$/.exec(location.hash);
+  if (m) { try { o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))); } catch {} try { history.replaceState(null, '', location.pathname + location.search); } catch {} }
+  if (!o || typeof o !== 'object') return;
+  const g = k => typeof o[k] === 'string' ? o[k].replace(/\s+/g, ' ').trim().slice(0, 600) : '', zh = g('zh'), en = g('en'), name = g('name').replace(/(?<=[\u4e00-\u9fff]) (?=[\u4e00-\u9fff])/g, '');
+  const advs = g('adv').split(/[、,，;；\/]/).map(x => x.trim()).filter(Boolean), am = /^(.*?)\s*(助理教授|副教授|教授|講師)?\s*(?:博士|老師)?$/.exec(advs[0] || ''), adv = am ? am[1].replace(/(?<=[\u4e00-\u9fff]) (?=[\u4e00-\u9fff])/g, '') : '';
+  if (!(name || zh || en || adv)) return;
+  const old = JSON.stringify(S), had = !!(S.name || S.zh || S.en) && !S.isSample, other = S.isSample || (name && S.name && S.name.trim() !== name);
+  if (other) S = { ...fresh(), cur: S.cur, sel: S.sel }; // 換人填寫時不沿用前一位的學號、電話等資料
+  const got = []; for (const [k, v] of [['name', name], ['zh', zh], ['en', en]]) if (v) { S[k] = v; got.push(LABEL[k]); }
+  if (adv) { if (S.adv.name.trim() !== adv) S.adv = { ...S.adv, name: adv, title: '' }; if (am[2]) S.adv.title = am[2]; got.push(LABEL.adv); }
+  if (had && JSON.stringify(S) !== old) undo = old;
+  $('inbar').hidden = false;
+  $('inbar').textContent = `已從「論文格式修正系統」帶入：${got.join('、')}。` + (advs.length > 1 ? `共同指導教授（${advs.slice(1).join('、')}）請自行加入口試委員。` : '') + (undo ? '按上方「復原」可回到您原本填的內容。' : '');
+}
+
 /* ---------- 啟動 ---------- */
-const start = d => { let o = d?.S ? clean(d.S) : null; if (!o) try { o = clean(JSON.parse(localStorage.getItem(KEY))); } catch {} if (o) S = o; drawForms(); syncFields(); refresh(1); };
+const start = d => { let o = d?.S ? clean(d.S) : null; if (!o) try { o = clean(JSON.parse(localStorage.getItem(KEY))); } catch {} if (o) S = o; takeIn(); drawForms(); syncFields(); refresh(1); };
 window.claude?.hot?.snapshot(() => ({ S }));
 if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data);
 }
