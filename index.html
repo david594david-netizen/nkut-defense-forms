@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>學位口試文件產生器</title>
+<title>南開科技大學福祉科技與服務管理研究所碩士學位口試文件產生器</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
 <style>
@@ -22,7 +22,7 @@ button:hover{border-color:var(--act)}button:disabled{opacity:.5;cursor:default}
 <body>
 <style>
 header{background:var(--red);color:#fff;padding:22px max(16px,2.5vw);display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between}
-header h1{font-size:clamp(30px,3.6vw,42px);font-weight:900}
+header h1{font-size:clamp(26px,3vw,38px);font-weight:900}header h1 span{display:inline-block}
 header .by{font-weight:700}
 header p{margin:6px 0 0;max-width:62ch}
 .tools{display:flex;flex-wrap:wrap;gap:8px}.tools button{background:transparent;border-color:#ffffff88;color:#fff}.tools button:hover{background:#ffffff22;border-color:#fff}
@@ -30,7 +30,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr);padding-bottom:84px}
 @media(min-width:960px){main{grid-template-columns:minmax(400px,5fr) minmax(0,7fr)}.desk{position:sticky;top:0;height:calc(100vh - 76px);overflow-y:auto}}
 </style>
 <header>
-  <div><h1>學位口試文件產生器</h1><p>南開科技大學福祉科技與服務管理研究所。資料填一次，15 份表單一起完成。</p><p class="by">長照系大衛林老師開發</p></div>
+  <div><h1><span>南開科技大學</span><span>福祉科技與服務管理研究所</span><span>碩士學位口試文件產生器</span></h1><p>資料填一次，15 份表單一起完成。</p><p class="by">長照系大衛林老師開發</p></div>
   <div class="tools"><button id="sample" type="button">看範例</button><button id="undo" type="button" hidden>復原</button><button id="export" type="button">儲存資料檔</button><button id="import" type="button">讀取資料檔</button><button id="clear" type="button">全部清除</button><input id="importfile" type="file" accept=".json,application/json" hidden aria-label="讀取資料檔"></div>
 </header>
 <main>
