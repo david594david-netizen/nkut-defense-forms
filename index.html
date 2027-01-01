@@ -263,8 +263,8 @@ window.Engine = (() => {
 
   function docx(ids, data, { preview = false, type = 'blob' } = {}) {
     const zip = new JSZip();
-    for (const [name, text] of Object.entries(window.TPL.parts)) zip.file(name, text);
-    zip.file('word/document.xml', documentXml(ids, data, preview));
+    for (const [name, text] of Object.entries(window.TPL.parts)) zip.file(name, text, { createFolders: false });
+    zip.file('word/document.xml', documentXml(ids, data, preview), { createFolders: false });
     return zip.generateAsync({ type, compression: 'DEFLATE', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
   }
   return { docx, documentXml, width };
