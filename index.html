@@ -27,7 +27,7 @@ header .by{font-weight:700}
 header p{margin:6px 0 0;max-width:62ch}
 .tools{display:flex;flex-wrap:wrap;gap:8px}.tools button{background:transparent;border-color:#ffffff88;color:#fff}.tools button:hover{background:#ffffff22;border-color:#fff}
 main{display:grid;grid-template-columns:minmax(0,1fr);padding-bottom:84px}
-@media(min-width:960px){main{grid-template-columns:minmax(400px,5fr) minmax(0,7fr)}.desk{position:sticky;top:0;height:calc(100vh - 76px)}}
+@media(min-width:960px){main{grid-template-columns:minmax(400px,5fr) minmax(0,7fr)}.desk{position:sticky;top:0;height:calc(100vh - 76px);overflow-y:auto}}
 </style>
 <header>
   <div><h1>學位口試文件產生器</h1><p>南開科技大學福祉科技與服務管理研究所。資料填一次，15 份表單一起完成。</p><p class="by">長照系大衛林老師開發</p></div>
@@ -115,8 +115,8 @@ details>div{padding:4px 0 22px}
 .fi i{font-style:normal;font-size:13px;opacity:.85}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 18px;font-size:15px}
 .bar button{background:#fff;color:#7d1513;border:0;font-weight:700;min-height:40px}
-#scroll{flex:1;overflow:auto;padding:6px 18px 28px;min-height:0}
-@media(max-width:959px){#scroll{overflow:visible}}
+#scroll{flex:none;padding:6px 18px 28px}
+.forms,.bar{flex:none}.bar{position:sticky;top:0;z-index:2;background:var(--deep)}
 #paper{margin:auto;color:#000;color-scheme:light}
 #paper .docx-wrapper{background:none;padding:0;display:block}
 #paper .docx-wrapper>section.docx{margin:0 0 14px;box-shadow:0 6px 24px #0007;background:#fff}
